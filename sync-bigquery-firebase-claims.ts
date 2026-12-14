@@ -1,5 +1,5 @@
 // ==============================================================================
-// Paywall или AdSense? Как мы динамически скрывали рекламу от «китов» с помощью Firebase и Google Analytics
+// Архитектура подписной модели (Paywall) и управления доступом к контенту на Firebase Auth и Cloud Firestore
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/sync-bigquery-firebase-claims.ts
 // ==============================================================================
