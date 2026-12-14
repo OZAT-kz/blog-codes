@@ -1,5 +1,5 @@
 // ==============================================================================
-// Meta спам-сүзгілеріне түспейтін ақылды Direct-дожим: Gemini 2.5 Flash және Cloud Tasks арқылы нейрожелілік бағалау
+// Meta спам-сүзгілеріне түспейтін ақылды Direct-дожим: Gemini 3.5 Flash-Lite және Cloud Tasks арқылы нейрожелілік бағалау
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/smart_direct_followup_engine_kz.ts
 // ==============================================================================
@@ -54,7 +54,7 @@ ${JSON.stringify(history, null, 2)}
 `;
 
     const response = await this.ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         temperature: 0.2,
