@@ -1,95 +1,40 @@
 // ==============================================================================
-// «Скликивание от завистников и кара AdSense»: Защита рекламного кабинета блогера и малого бизнеса
+// Фильтрация бот-трафика на Google Cloud Armor WAF и гигиена веб-аналитики GA4 для контентных сайтов
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/adsense-ivt-click-velocity-shield.ts
 // ==============================================================================
 
-export interface IvtShieldState {
-  adClicksLast24h: number;
-  lastClickTimestampMs: number;
-  isQuarantined: boolean;
-  quarantineReason?: 'velocity_limit' | 'headless_webdriver' | 'zero_pointer_entropy';
+export interface TrafficWindowStats {
+  path: string;
+  requestsPerMinute: number;
+  errorRate4xx: number;
+  avgDurationMs: number;
 }
 
-declare global {
-  interface Window {
-    googletag: any;
-  }
+export interface AnomalyAlert {
+  severity: 'info' | 'warning' | 'critical';
+  reason: string;
+  recommendedAction: 'observe' | 'tighten_waf_throttle';
 }
 
-const STORAGE_KEY = 'ozat_adsense_ivt_guard_v2';
-const MAX_CLICKS_PER_24H = 2;
-const COOLDOWN_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-function evaluateBrowserBotSignals(): IvtShieldState['quarantineReason'] | null {
-  const nav = window.navigator as any;
-  if (nav.webdriver === true || Boolean(nav.phantom) || Boolean((window as any).__nightmare)) {
-    return 'headless_webdriver';
-  }
-  if (!nav.languages || nav.languages.length === 0) {
-    return 'zero_pointer_entropy';
-  }
-  return null;
-}
-
-export function getIvtShieldStatus(): IvtShieldState {
-  const now = Date.now();
-  const botSignal = evaluateBrowserBotSignals();
-  if (botSignal) {
+export function evaluateTrafficTelemetry(stats: TrafficWindowStats): AnomalyAlert {
+  if (stats.requestsPerMinute > 600 && stats.errorRate4xx > 0.35) {
     return {
-      adClicksLast24h: 0,
-      lastClickTimestampMs: now,
-      isQuarantined: true,
-      quarantineReason: botSignal,
+      severity: 'critical',
+      reason: 'High request burst with elevated 4xx ratio detected on ' + stats.path,
+      recommendedAction: 'tighten_waf_throttle'
     };
   }
-
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { adClicksLast24h: 0, lastClickTimestampMs: 0, isQuarantined: false };
-    }
-    const parsed = JSON.parse(raw) as IvtShieldState;
-    if (now - parsed.lastClickTimestampMs > COOLDOWN_WINDOW_MS) {
-      const resetState: IvtShieldState = {
-        adClicksLast24h: 0,
-        lastClickTimestampMs: 0,
-        isQuarantined: false,
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
-      return resetState;
-    }
-    return parsed;
-  } catch {
-    return { adClicksLast24h: 0, lastClickTimestampMs: 0, isQuarantined: false };
+  if (stats.requestsPerMinute > 300 && stats.avgDurationMs < 15) {
+    return {
+      severity: 'warning',
+      reason: 'Elevated automated scraping rate detected on ' + stats.path,
+      recommendedAction: 'observe'
+    };
   }
-}
-
-export function registerAdSlotInteractionAndCircuitBreak(slotDomId: string): void {
-  const state = getIvtShieldStatus();
-  const nextClicks = state.adClicksLast24h + 1;
-  const shouldQuarantine = nextClicks >= MAX_CLICKS_PER_24H;
-
-  const updated: IvtShieldState = {
-    adClicksLast24h: nextClicks,
-    lastClickTimestampMs: Date.now(),
-    isQuarantined: shouldQuarantine,
-    quarantineReason: shouldQuarantine ? 'velocity_limit' : undefined,
+  return {
+    severity: 'info',
+    reason: 'Traffic profile within normal operational envelope',
+    recommendedAction: 'observe'
   };
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-  } catch {}
-
-  if (shouldQuarantine && window.googletag) {
-    window.googletag.cmd.push(() => {
-      // Мгновенно уничтожаем рекламные слоты для этого устройства, спасая AdSense от скликивания
-      window.googletag.destroySlots();
-    });
-    const el = document.getElementById(slotDomId);
-    if (el) {
-      el.innerHTML =
-        '<div style="padding:24px;border-radius:16px;background:#0f172a;color:#f8fafc;text-align:center;">Запишитесь на ИИ-аудит и консультацию OZAT</div>';
-    }
-  }
 }
