@@ -1,5 +1,5 @@
 # ==============================================================================
-# ИИ-щит от банов за авторские права и DMCA: премодерация медиа на Google Cloud Video Intelligence, Chromaprint и Gemini 2.5 Flash
+# ИИ-щит от банов за авторские права и DMCA: премодерация медиа на Google Cloud Video Intelligence, Chromaprint и Gemini 3.5 Flash-Lite
 # Source: OZAT Engineering Hub (https://ozat.kz)
 # GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/video_copyright_scanner_ru.py
 # ==============================================================================
