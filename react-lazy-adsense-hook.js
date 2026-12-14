@@ -1,5 +1,5 @@
 // ==============================================================================
-// AdSense убивает ваш Core Web Vitals? Как мы ускорили загрузку рекламы в 3 раза, перенеся SSR на Google Cloud Run
+// Оптимизация Core Web Vitals (LCP, CLS, INP) на контентных порталах при переносе SSR на Google Cloud Run
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/react-lazy-adsense-hook.js
 // ==============================================================================
