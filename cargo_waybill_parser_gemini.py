@@ -1,5 +1,5 @@
 # ==============================================================================
-# Карго-Трекер без нервов: Парсинг китайских накладных (1688 / Taobao / WeChat) с фото через Document AI + Gemini 2.5 Flash
+# Карго-Трекер без нервов: Парсинг китайских накладных (1688 / Taobao / WeChat) с фото через Document AI + Gemini 3.5 Flash-Lite
 # Source: OZAT Engineering Hub (https://ozat.kz)
 # GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/cargo_waybill_parser_gemini.py
 # ==============================================================================
@@ -49,7 +49,7 @@ async def process_cargo_waybill(image_bytes: bytes, mime_type: str = "image/jpeg
     """
     Двухэтапный парсинг:
     1. Document AI для высокоточного OCR мелкого/мятого китайского текста.
-    2. Gemini 2.5 Flash для семантического извлечения сущностей из текста OCR.
+    2. Gemini 3.5 Flash-Lite для семантического извлечения сущностей из текста OCR.
     """
     
     # ЭТАП 1: OCR через Document AI (Pretrained OCR Processor)
@@ -71,15 +71,15 @@ async def process_cargo_waybill(image_bytes: bytes, mime_type: str = "image/jpeg
             "Проанализируй накладную и верни JSON."
         ]
     else:
-        # ЭТАП 2: Gemini 2.5 Flash для структурирования
-        logger.info("Передача сырого текста в Gemini 2.5 Flash...")
+        # ЭТАП 2: Gemini 3.5 Flash-Lite для структурирования
+        logger.info("Передача сырого текста в Gemini 3.5 Flash-Lite...")
         prompt_content = [
             f"Вот сырой текст с накладной, полученный через OCR:\n\n{raw_text}\n\n",
             "Извлеки из него данные и верни JSON согласно системной инструкции."
         ]
 
     response = ai_client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt_content,
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
