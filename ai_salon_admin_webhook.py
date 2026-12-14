@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 app = FastAPI()
 
-# Инициализация Gemini 2.5 Flash
+# Инициализация Gemini 3.5 Flash-Lite
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 # Инициализация Google Calendar API (предполагаем, что Service Account настроен)
@@ -45,7 +45,7 @@ async def handle_whatsapp_message(request: Request):
     payload = await request.json()
     message = payload.get("message", "")
     
-    # Промпт для Gemini 2.5 Flash. Мы используем System Instructions для жесткого формата
+    # Промпт для Gemini 3.5 Flash-Lite. Мы используем System Instructions для жесткого формата
     prompt = f"""
     Ты - вежливый администратор салона красоты в Алматы.
     Сегодняшняя дата: {datetime.now().strftime("%Y-%m-%d %H:%M")}.
@@ -55,7 +55,7 @@ async def handle_whatsapp_message(request: Request):
     """
     
     response = client.models.generate_content(
-        model='gemini-2.5-flash',
+        model='gemini-3.5-flash-lite',
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
