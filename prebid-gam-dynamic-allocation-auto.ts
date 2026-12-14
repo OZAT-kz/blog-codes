@@ -1,72 +1,34 @@
-/**
- * OZAT Engineering Hub — Production Reference Code
- * Article: Auto Import Calculator on Cloud Run & High-CPC Ad Manager Monetization
- * Repository: https://github.com/OZAT-kz/blog-codes
- * Author: Шарафутдинов Р.
- * Note: Reference implementation for Prebid.js + Google Publisher Tag (GPT) dynamic Key-Value targeting and CLS guard.
- */
+// ==============================================================================
+// Бессерверный калькулятор растаможки и утильсбора авто в РК на Cloud Run и Firestore
+// Source: OZAT Engineering Hub (https://ozat.kz)
+// GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/prebid-gam-dynamic-allocation-auto.ts
+// ==============================================================================
 
-export interface GamTargetingPayload {
-  iab_tier1: string;
-  car_price_kzt_bucket: string;
-  credit_intent: string;
-  vehicle_segment: string;
-}
+import { Firestore } from '@google-cloud/firestore';
 
-declare global {
-  interface Window {
-    googletag: any;
-    pbjs: any;
-    yaContextCb: Array<() => void>;
-    Ya: any;
-  }
-}
+const firestore = new Firestore();
+const CACHE_TTL_MS = 15 * 60 * 1000;
 
-export function refreshHighCpcAutoFinanceSlot(
-  adUnitPath: string,
-  domSlotId: string,
-  targeting: GamTargetingPayload
-): void {
-  window.googletag = window.googletag || { cmd: [] };
-  window.pbjs = window.pbjs || { que: [] };
+let cachedTariff: { data: TariffVersion; expiresAt: number } | null = null;
 
-  const container = document.getElementById(domSlotId);
-  if (container) {
-    // Защита от бана AdSense за Accidental Clicks (CLS = 0):
-    // Жесткая фиксация минимальной высоты и безопасного отступа 150px от кнопки расчета
-    container.style.minHeight = '280px';
-    container.style.marginTop = '150px';
+export async function getActiveTariff(): Promise<TariffVersion> {
+  const now = Date.now();
+  if (cachedTariff && now < cachedTariff.expiresAt) {
+    return cachedTariff.data;
   }
 
-  window.pbjs.que.push(() => {
-    window.pbjs.requestBids({
-      timeout: 1100,
-      adUnitCodes: [domSlotId],
-      bidsBackHandler: () => {
-        window.googletag.cmd.push(() => {
-          const pubads = window.googletag.pubads();
-
-          // Передача кастомных Key-Values в Google Ad Manager для банков и КАСКО
-          Object.entries(targeting).forEach(([key, value]) => {
-            pubads.setTargeting(key, String(value));
-          });
-
-          window.pbjs.setTargetingForGPTAsync([domSlotId]);
-          const slots = pubads
-            .getSlots()
-            .filter((s: any) => s.getSlotElementId() === domSlotId);
-
-          if (slots.length > 0) {
-            pubads.refresh(slots);
-          } else {
-            const newSlot = window.googletag
-              .defineSlot(adUnitPath, [[336, 280], [300, 250]], domSlotId)
-              .addService(pubads);
-            window.googletag.display(domSlotId);
-            pubads.refresh([newSlot]);
-          }
-        });
-      },
-    });
-  });
+  try {
+    const snap = await firestore.doc('tariffs/active').get();
+    if (!snap.exists) {
+      throw new Error('Active tariff document missing');
+    }
+    const data = snap.data() as TariffVersion;
+    cachedTariff = { data, expiresAt: now + CACHE_TTL_MS };
+    return data;
+  } catch (err) {
+    if (cachedTariff) {
+      return cachedTariff.data;
+    }
+    throw err;
+  }
 }
