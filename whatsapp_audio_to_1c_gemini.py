@@ -1,5 +1,5 @@
 # ==============================================================================
-# Голосовые на 3 минуты в WhatsApp: Авто-транскрипция и создание заказа в 1С/МойСклад через Gemini 2.5 Flash Audio
+# Голосовые на 3 минуты в WhatsApp: Авто-транскрипция и создание заказа в 1С/МойСклад через Gemini 3.5 Flash-Lite Audio
 # Source: OZAT Engineering Hub (https://ozat.kz)
 # GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/whatsapp_audio_to_1c_gemini.py
 # ==============================================================================
@@ -39,10 +39,10 @@ async def process_voice_and_create_order(audio_url: str, sender_phone: str):
         )
         audio_bytes = audio_resp.content
 
-        # 2. Передаем аудио напрямую в Gemini 2.5 Flash (Без промежуточного Whisper STT!)
-        # Gemini 2.5 Flash нативно понимает аудио-поток.
+        # 2. Передаем аудио напрямую в Gemini 3.5 Flash-Lite (Без промежуточного Whisper STT!)
+        # Gemini 3.5 Flash-Lite нативно понимает аудио-поток.
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=[
                 types.Part.from_bytes(data=audio_bytes, mime_type="audio/ogg"),
                 "Проанализируй голосовой заказ и верни JSON."
