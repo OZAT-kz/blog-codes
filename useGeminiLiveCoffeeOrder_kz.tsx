@@ -58,7 +58,7 @@ export function useGeminiLiveKiosk(onOrderReady: (order: KioskOrder) => Promise<
         setSessionActive(true);
         ws.send(JSON.stringify({
           type: 'session.setup',
-          model: 'models/gemini-2.5-flash',
+          model: 'models/gemini-3.5-flash-lite',
           generationConfig: {
             temperature: 0.1,
             responseModalities: ['AUDIO', 'TEXT']
