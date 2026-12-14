@@ -1,5 +1,5 @@
 // ==============================================================================
-// Firebase Cloud Function for Emergency Client Restoration
+// Мета-апокалипсис: Что делать локальному фитнес-клубу и коучу, если Instagram удалил аккаунт с 50 000 подписчиков (План экстренной миграции)
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/firebase-sms-migration-sync.ts
 // ==============================================================================
