@@ -1,5 +1,5 @@
 // ==============================================================================
-// «Цена в дайрект» убивает 60% продаж: Автономный Direct-шоппинг на Gemini 2.5 Flash + Instagram Graph API + Kaspi Pay Webhook
+// «Цена в дайрект» убивает 60% продаж: Автономный Direct-шоппинг на Gemini 3.5 Flash-Lite + Instagram Graph API + Kaspi Pay Webhook
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/instagram-direct-gemini-gateway.ts
 // ==============================================================================
@@ -85,14 +85,14 @@ app.post('/webhook/instagram', async (req: any, res: Response) => {
   }
 });
 
-// 4. Диспетчер диалога с вызовом Gemini 2.5 Flash Function Calling
+// 4. Диспетчер диалога с вызовом Gemini 3.5 Flash-Lite Function Calling
 async function handleDirectConversation(senderId: string, userQuery: string) {
   // Извлекаем историю сообщений из Firestore
   const sessionRef = db.collection('instagram_sessions').doc(senderId);
   const sessionSnap = await sessionRef.get();
   const sessionData = sessionSnap.data() || { history: [], state: 'ACTIVE' };
 
-  // Описание инструментов (Function Calling) для Gemini 2.5 Flash
+  // Описание инструментов (Function Calling) для Gemini 3.5 Flash-Lite
   const searchInventoryTool = {
     name: 'searchInventory',
     description: 'Поиск товаров в каталоге шоурума по названию, цвету, размеру или категории',
@@ -123,8 +123,8 @@ async function handleDirectConversation(senderId: string, userQuery: string) {
     }
   };
 
-  // Вызов Gemini 2.5 Flash
-  const model = 'gemini-2.5-flash';
+  // Вызов Gemini 3.5 Flash-Lite
+  const model = 'gemini-3.5-flash-lite';
   const systemInstruction = `Ты — вежливый, стильный и ультра-быстрый AI-консультант казахстанского инстаграм-шоурума "Aura Store" в Алматы.
 Твоя цель: моментально помочь клиенту с размером, наличием и сформировать прямую ссылку на оплату Kaspi Pay без дурацкого "ответили в дайрект".
 
