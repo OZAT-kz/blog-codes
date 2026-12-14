@@ -1,5 +1,5 @@
 // ==============================================================================
-// Авторлық құқық пен DMCA бандарынан ЖИ-қалқан: Google Cloud Video Intelligence, Chromaprint және Gemini 2.5 Flash арқылы премодерация
+// Авторлық құқық пен DMCA бандарынан ЖИ-қалқан: Google Cloud Video Intelligence, Chromaprint және Gemini 3.5 Flash-Lite арқылы премодерация
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/dmca_shield_analyzer_kz.ts
 // ==============================================================================
@@ -53,7 +53,7 @@ export class DmcaShieldAnalyzer {
 `;
 
     const response = await this.ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: systemPrompt,
       config: {
         temperature: 0.1,
