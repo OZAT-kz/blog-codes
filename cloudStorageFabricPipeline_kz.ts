@@ -1,5 +1,5 @@
 // ==============================================================================
-// Қалдықсыз пішу: Алматыдағы 12 тігіншісі бар шеберхана Gemini 2.5 Flash (Vision) және Cloud Storage арқылы матадан 800 000 ₸ қалай үнемдейді
+// Қалдықсыз пішу: Алматыдағы 12 тігіншісі бар шеберхана Gemini 3.5 Flash-Lite (Vision) және Cloud Storage арқылы матадан 800 000 ₸ қалай үнемдейді
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/cloudStorageFabricPipeline_kz.ts
 // ==============================================================================
@@ -45,7 +45,7 @@ export async function handleGcsFabricUploadEvent(eventPayload: { bucket: string;
 
   const gcsUri = `gs://${bucket}/${name}`;
   
-  // Вызов Gemini 2.5 Flash Vision
+  // Вызов Gemini 3.5 Flash-Lite Vision
   const scanResult: DefectScanResult = await analyzeFabricSurface(gcsUri, {
     rollId,
     expectedColor: 'Navy Blue #1A243B',
