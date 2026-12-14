@@ -1,82 +1,73 @@
 // ==============================================================================
-// Эффект «Умного Хамелеона»: Как заставить бьюти- и лайфстайл-трафик приносить дорогие клики Застройщиков и Клиник
+// Семантическая таксономия контента и Schema.org на Cloud Run + Gemini 3.5 Flash-Lite для контентных порталов
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/chameleon-gemini-semantic-bridge-kv.ts
 // ==============================================================================
 
 import { GoogleGenAI, Type } from '@google/genai';
 
-export type HighCpcVertical =
-  | 'real_estate_business_zhk'
-  | 'aesthetic_dentistry_veneers'
-  | 'preventive_medical_checkup'
-  | 'family_mortgage_finance';
+const ALLOWED_RUBRICS = [
+  'urban-services',
+  'health-and-wellness',
+  'home-and-interior',
+  'local-business',
+  'technology'
+] as const;
 
-export interface ChameleonBridgeOutput {
-  bridgeHeadlineRu: string;
-  interactiveQuestionRu: string;
-  validatedVertical: HighCpcVertical;
-  gamKeyValues: {
-    chameleon_vertical: HighCpcVertical;
-    family_cfo_decision_maker: 'true';
-    iab_tier1_override: string;
-    floor_bucket_kzt: '400_plus';
-  };
+type AllowedRubric = (typeof ALLOWED_RUBRICS)[number];
+
+export interface TaxonomySuggestion {
+  primaryRubric: AllowedRubric;
+  secondaryTags: string[];
+  summaryRu: string;
+  needsHumanReview: true;
 }
 
-// AI Policy Layer: детерминированный белый список высокодоходных вертикалей IAB
-const IAB_VERTICAL_MAPPING: Record<HighCpcVertical, string> = {
-  real_estate_business_zhk: 'IAB21_Real_Estate_Apartments',
-  aesthetic_dentistry_veneers: 'IAB7_Health_Dentistry_Aesthetics',
-  preventive_medical_checkup: 'IAB7_Health_Private_Clinic_Checkup',
-  family_mortgage_finance: 'IAB13_Personal_Finance_Mortgage',
-};
+export async function classifyArticleDraft(
+  apiKey: string,
+  title: string,
+  plainText: string
+): Promise<TaxonomySuggestion> {
+  const ai = new GoogleGenAI({ apiKey });
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-export async function buildSemanticChameleonBridge(
-  beautyArticleParagraph: string
-): Promise<ChameleonBridgeOutput> {
   const response = await ai.models.generateContent({
     model: 'gemini-3.5-flash-lite',
-    contents: `Создай нативный смысловой мостик от бьюти/лайфстайл абзаца к одной из дорогих семейных вертикалей (недвижимость/ЖК, эстетическая стоматология, медицинский чекап, семейные финансы): "${beautyArticleParagraph}"`,
+    contents: [
+      'Классифицируй черновик статьи строго по фактическому содержанию текста.',
+      'Запрещено присваивать темы, отсутствующие в тексте.',
+      'Разрешенные рубрики: ' + ALLOWED_RUBRICS.join(', '),
+      'Заголовок: ' + title.slice(0, 200),
+      'Текст: ' + plainText.slice(0, 6000)
+    ].join('
+'),
     config: {
+      temperature: 0.1,
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
         properties: {
-          bridgeHeadlineRu: { type: Type.STRING },
-          interactiveQuestionRu: { type: Type.STRING },
-          targetVertical: {
-            type: Type.STRING,
-            enum: [
-              'real_estate_business_zhk',
-              'aesthetic_dentistry_veneers',
-              'preventive_medical_checkup',
-              'family_mortgage_finance',
-            ],
-          },
+          primaryRubric: { type: Type.STRING },
+          secondaryTags: { type: Type.ARRAY, items: { type: Type.STRING } },
+          summaryRu: { type: Type.STRING }
         },
-        required: ['bridgeHeadlineRu', 'interactiveQuestionRu', 'targetVertical'],
-      },
-    },
+        required: ['primaryRubric', 'secondaryTags', 'summaryRu']
+      }
+    }
   });
 
   const parsed = JSON.parse(response.text || '{}');
-  const vertical: HighCpcVertical =
-    parsed.targetVertical && IAB_VERTICAL_MAPPING[parsed.targetVertical as HighCpcVertical]
-      ? (parsed.targetVertical as HighCpcVertical)
-      : 'aesthetic_dentistry_veneers';
+  const primaryRubric: AllowedRubric = ALLOWED_RUBRICS.includes(parsed.primaryRubric)
+    ? parsed.primaryRubric
+    : 'local-business';
+
+  const secondaryTags = Array.isArray(parsed.secondaryTags)
+    ? parsed.secondaryTags.map((t: unknown) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 5)
+    : [];
 
   return {
-    bridgeHeadlineRu: parsed.bridgeHeadlineRu,
-    interactiveQuestionRu: parsed.interactiveQuestionRu,
-    validatedVertical: vertical,
-    gamKeyValues: {
-      chameleon_vertical: vertical,
-      family_cfo_decision_maker: 'true',
-      iab_tier1_override: IAB_VERTICAL_MAPPING[vertical],
-      floor_bucket_kzt: '400_plus',
-    },
+    primaryRubric,
+    secondaryTags,
+    summaryRu: String(parsed.summaryRu || '').slice(0, 280),
+    needsHumanReview: true
   };
 }
