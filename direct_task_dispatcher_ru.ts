@@ -1,5 +1,5 @@
 // ==============================================================================
-// Умный Direct-дожим без попадания в спам-фильтры Meta: нейросетевой скоринг готовности на Gemini 2.5 Flash и Cloud Tasks
+// Умный Direct-дожим без попадания в спам-фильтры Meta: нейросетевой скоринг готовности на Gemini 3.5 Flash-Lite и Cloud Tasks
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/direct_task_dispatcher_ru.ts
 // ==============================================================================
