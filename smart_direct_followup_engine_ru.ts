@@ -1,5 +1,5 @@
 // ==============================================================================
-// Умный Direct-дожим без попадания в спам-фильтры Meta: нейросетевой скоринг готовности на Gemini 2.5 Flash и Cloud Tasks
+// Умный Direct-дожим без попадания в спам-фильтры Meta: нейросетевой скоринг готовности на Gemini 3.5 Flash-Lite и Cloud Tasks
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/smart_direct_followup_engine_ru.ts
 // ==============================================================================
@@ -54,7 +54,7 @@ ${JSON.stringify(history, null, 2)}
 `;
 
     const response = await this.ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         temperature: 0.2, // Минимизируем галлюцинации для строгого скоринга
