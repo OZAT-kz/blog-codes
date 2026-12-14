@@ -1,5 +1,5 @@
 // ==============================================================================
-// Раскрой без брака: Как швейный цех на 12 швей в Алматы экономит 800 000 ₸ на ткани с помощью Gemini 2.5 Flash (Vision) и Cloud Storage
+// Раскрой без брака: Как швейный цех на 12 швей в Алматы экономит 800 000 ₸ на ткани с помощью Gemini 3.5 Flash-Lite (Vision) и Cloud Storage
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/cloudStorageFabricPipeline_ru.ts
 // ==============================================================================
@@ -45,7 +45,7 @@ export async function handleGcsFabricUploadEvent(eventPayload: { bucket: string;
 
   const gcsUri = `gs://${bucket}/${name}`;
   
-  // Вызов Gemini 2.5 Flash Vision
+  // Вызов Gemini 3.5 Flash-Lite Vision
   const scanResult: DefectScanResult = await analyzeFabricSurface(gcsUri, {
     rollId,
     expectedColor: 'Navy Blue #1A243B',
