@@ -1,5 +1,5 @@
 # ==============================================================================
-# Анти-фрод Kaspi-чеков: Детекция генераторов фальшивок и Replay-атак на Gemini 2.5 Flash + Firestore за 1.4 секунды
+# Анти-фрод Kaspi-чеков: Детекция генераторов фальшивок и Replay-атак на Gemini 3.5 Flash-Lite + Firestore за 1.4 секунды
 # Source: OZAT Engineering Hub (https://ozat.kz)
 # GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/kaspi-receipt-verifier-service.py
 # ==============================================================================
@@ -60,15 +60,15 @@ SYSTEM_INSTRUCTION = """Ты — экспертная система аудит�
 async def verify_kaspi_receipt_bytes(image_bytes: bytes, expected_amount: float, target_shop_name: str) -> ReceiptVerificationResult:
   """
   Проводит комплексный мультимодальный аудит чека:
-  1. Multimodal Vision Inspection через Gemini 2.5 Flash
+  1. Multimodal Vision Inspection через Gemini 3.5 Flash-Lite
   2. Атомарный Anti-Replay Check в Google Cloud Firestore
   3. Проверка временного окна (Freshness Check, <= 15 минут)
   """
   fraud_reasons = []
   
-  # 1. Инспекция через Gemini 2.5 Flash
+  # 1. Инспекция через Gemini 3.5 Flash-Lite
   response = ai_client.models.generate_content(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     contents=[
       types.Part.from_bytes(data=image_bytes, mime_type="image/jpeg"),
       "Проанализируй данный чек Kaspi.kz на подлинность, извлеки данные и проверь наличие следов фотошопа."
