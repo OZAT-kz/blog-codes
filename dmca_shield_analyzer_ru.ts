@@ -1,5 +1,5 @@
 // ==============================================================================
-// ИИ-щит от банов за авторские права и DMCA: премодерация медиа на Google Cloud Video Intelligence, Chromaprint и Gemini 2.5 Flash
+// ИИ-щит от банов за авторские права и DMCA: премодерация медиа на Google Cloud Video Intelligence, Chromaprint и Gemini 3.5 Flash-Lite
 // Source: OZAT Engineering Hub (https://ozat.kz)
 // GitHub: https://github.com/OZAT-kz/blog-codes/blob/main/dmca_shield_analyzer_ru.ts
 // ==============================================================================
@@ -53,7 +53,7 @@ export class DmcaShieldAnalyzer {
 `;
 
     const response = await this.ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: systemPrompt,
       config: {
         temperature: 0.1, // Строгий детерминированный скоринг
